@@ -232,6 +232,8 @@ class EKF(Estimator):
         """Main method of the EKF class during control runtime. This method is called at each timestep
         and computes the next state estimates :py:obj:`x0`. The method returns the resulting states.
 
+        The measurement Jacobian is evaluated at the predicted state used to compute the measurement innovation.
+
         The initial state :py:attr:`x0` is stored as a class attribute. Use this attribute :py:attr:`x0` to change the initial state, by calling
         :py:func:`set_initial_guess`.
 
@@ -281,7 +283,6 @@ class EKF(Estimator):
         # Linearised system matrices
         A_k = self.A_fun(x0, u_next, p0, tvp0)
         B_k = self.B_fun(x0, u_next, p0, tvp0)
-        C_k = self.C_fun(x0, u_next, p0, tvp0)
         D_k = self.D_fun(x0, u_next, p0, tvp0)
 
         # Apriori and Prediction covariance
@@ -301,6 +302,7 @@ class EKF(Estimator):
             P0 = A_k @ P0 @ A_k.T + Q_k
 
         # Kalman gain
+        C_k = self.C_fun(x_apriori, u_next, p0, tvp0)
         L = P0 @ C_k.T @ ca.inv_minor(C_k @ P0 @ C_k.T + R_k)
 
         # Aposteriori
