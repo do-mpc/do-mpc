@@ -155,9 +155,35 @@ Please see the comprehensive guide on the CasADi_ Github Wiki.
 
 
 
+smf linear solver for IPOPT
+***************************
+
+smf_ is an open-source (MIT) sparse linear solver that can be used instead of the HSL_ solvers and does not need their licence.
+It is installed via PIP, with wheels for Linux, Windows and macOS (Apple silicon):
+
+.. code-block:: console
+
+    pip install smf-solver
+
+IPOPT_ loads the solver at runtime, so the pre-compiled CasADi package from PIP can be used without changes.
+Activate it before calling :py:meth:`do_mpc.controller.MPC.setup`:
+
+.. code-block:: python
+
+    import smf_solver
+
+    mpc.settings.nlpsol_opts.update(smf_solver.casadi_options(native=False))
+
+The same line works for the moving horizon estimator with ``mhe.settings``.
+
+.. note::
+
+    The solver is loaded through the MA97 interface of IPOPT, which is why the IPOPT output reports ``ma97`` as the linear solver.
+    How much time is saved in comparison to MUMPS_ depends on the problem.
 
 
 .. _CasADi: https://github.com/casadi/casadi/wiki/Obtaining-HSL
 .. _IPOPT: https://coin-or.github.io/Ipopt/
 .. _MUMPS: http://mumps.enseeiht.fr/
 .. _HSL: http://www.hsl.rl.ac.uk/ipopt/
+.. _smf: https://github.com/danlil240/smf-solver
